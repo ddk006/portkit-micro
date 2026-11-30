@@ -82,8 +82,18 @@ WORDS = [
     (0x080C5CBC, 0x08073255, "padpages_picker_input"),  # pad picker vtable +0x30
 ]
 
+# (site, stock bytes, new bytes): plain instruction changes.
+BYTES = [
+    # SessionMgr::FinalizeBankLoading (0x0807AA9C) sends each pad's sample file to the engine after a preset / bank has
+    # been read, in a loop over columns 0-3 and rows 0-1 (`cmp r6, #2`). Rows 2-3 (pads 9-16) kept their names in the
+    # app records but never got their samples: after a reboot they showed and "played" silently until reloaded by hand.
+    # The loop body is row-generic (pad address row << 4 | col, engine id row << 8 | col; 0x08077260 limits only col).
+    (0x0807AB78, "022e", "042e"),                # cmp r6, #2 -> cmp r6, #4
+]
+
 PATCHES = (
-    [(at, bl(at, stock), bl(at, sym[name])) for at, stock, name in HOOKS]
+    [(at, bytes.fromhex(old), bytes.fromhex(new)) for at, old, new in BYTES]
+    + [(at, bl(at, stock), bl(at, sym[name])) for at, stock, name in HOOKS]
     + [(at, bytes.fromhex(old), bl(at, sym[name])) for at, old, name in THUNKS]
     + [(at, struct.pack("<I", old), struct.pack("<I", sym[name] | 1)) for at, old, name in WORDS]
 )

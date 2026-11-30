@@ -832,3 +832,17 @@ auch WSOLA): Viertelsinus-Ausblendung der letzten F Frames vor und Einblendung d
 Dateiende; sonst Dateiende) und bei Shift die Dateinaht bei logisch total - Shift. Test: test_fidelity.py (Hüllkurve
 an Anfang/Ende, Mitte unveraendert, Shift-Naht, aus bei 0). Offen: laeuft ein synchroner Clip bei abweichendem Tempo
 ohne Smooth-Stretch vor dem Loop-Ende in den Sprung, greift die Ausblendung am Ende nicht (Sprung vor der Zone).
+
+## Pads 9-16 nach Neustart stumm (Build pkZE, 2026-11-30)
+
+Befund am Geraet (Kyrill): Samples auf Slot 9-16 nach Speichern + Neustart sichtbar, Kachel zeigt "spielt", aber kein
+Ton, bis das Sample von Hand neu geladen wird.
+
+| Micro | Was | Befund | Status |
+|---|---|---|---|
+| 0x0807AA9C | `SessionMgr::FinalizeBankLoading` (String 0x080C5E44) | erste Schleife: Spalte r8 0..3, Zeile r6 0..1 (`cmp r6, #2` bei 0x0807AB78); je Pad Record 0x08076D54, Dateiname Record+0x18 nicht leer und kein 0xCB → Sample laden 0x08093598(Engine, row<<8\|col, Pfad, 1, ...), danach 0x08077260(app, row, col) (Parameter an die Engine, prueft nur col <= 3) und 0x0807874C | durch Emulation bestaetigt |
+| 0x08080EC4 | Preset-Leser | liest alle 4 Zeilen in die App-Records (Dateiname nach Record+0x18), daher Name sichtbar | vermutet |
+
+Fix: `cmp r6, #2` → `cmp r6, #4` (patches/padpages.py, BYTES). Unicorn (test_padpages.py): echte Schleife mit Stubs →
+16 Lade-Befehle (Stock-Grenze: 8, Test schlaegt fehl). Renode mit sd_manual.img (Preset "Manual", Page2.wav auf Zeile 2):
+Stock-Grenze laedt 0x000-0x003, 0x100; pkZE zusaetzlich 0x200. Nicht am Geraet geprueft.

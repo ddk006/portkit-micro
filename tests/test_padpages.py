@@ -617,4 +617,42 @@ q.call(0x08073312, pk, pm)
 check("picker 'mark playing' on page 1: only the tile of pad 0x31 (row 1 col 1)",
       [a for a, b in plays if b] == [pk + 0x34 + 0x2B0 + 0xAC] and len(plays) == 8, plays)
 
+# SessionMgr::FinalizeBankLoading (0x0807AA9C), first loop (to 0x0807AB7E): every pad with a file name gets its sample
+# loaded in the engine (0x08093598, engine id row << 8 | col) and its parameters sent (0x08077260 row, col). Stock: rows
+# 0-1 only, so pads 9-16 stayed silent after a boot until reloaded by hand. Calls stubbed, the loop itself is real.
+f = Emu()
+fapp = f.new(0x100)
+ftype = f.new(0x10)                     # pad record vtable +0: type (3 = sample pad)
+f.w32(ftype, ftype | 1)
+f.stub(ftype, lambda uc, a: 3)
+recs = {}
+
+
+def frec(uc, a):
+    code = struct.unpack("<H", uc.mem_read(a[1] + 4, 2))[0]
+    if code not in recs:
+        r = f.new(0x40)
+        f.w32(r, ftype)
+        recs[code] = r
+    return recs[code]
+
+
+floads, fparams = [], []
+f.stub(0x08076D54, frec)
+f.stub(0x08078988, lambda uc, a: 0)
+f.stub(0x0804431C, lambda uc, a: 0)     # file name not empty
+f.stub(0x080894D0, lambda uc, a: 0)     # not a multi-sample / no 0xc0 flag
+f.stub(0x08044366, lambda uc, a: 0)
+f.stub(0x0808CB2C, lambda uc, a: 0)
+f.stub(0x08093598, lambda uc, a: floads.append(a[1]))
+f.stub(0x08077260, lambda uc, a: fparams.append((a[1], a[2])))
+f.stub(0x0807874C, lambda uc, a: 0)
+f.mu.hook_add(UC_HOOK_CODE, lambda uc, a, *_: uc.emu_stop(), begin=0x0807AB7E, end=0x0807AB7E)
+f.stub(0x08042DB8)                      # debug print
+f.call(0x0807AA9C, fapp)
+want = sorted((r << 8) | c for r in range(4) for c in range(4))
+check("preset loading (FinalizeBankLoading): samples of all 16 pads go to the engine, pads 9-16 included",
+      sorted(floads) == want and sorted(fparams) == sorted((r, c) for r in range(4) for c in range(4)),
+      ([hex(x) for x in floads], fparams))
+
 print(f"\n{'FAILED: ' + str(failures) if failures else 'all passed'}")
