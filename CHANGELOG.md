@@ -5,11 +5,11 @@ version plus the portkit build (`2.3.4-pkZD`); the splash screen shows it.
 
 Status: **hardware** = tested on a unit, **emulation** = verified in the test suite and the simulator only.
 
-## 2.3.4-pkZE (2026-11-30, not yet released)
+## 2.3.4-pkZE (2026-12-01)
 
 - **Fix: pads 9-16 after a reboot or preset load.** Samples on pads 9-16 were shown and the pads appeared to play,
   but stayed silent until the sample was loaded again by hand. The firmware's preset loading only sent the samples of
-  rows 1-2 (pads 1-8) to the audio engine; it now sends all 16 (emulation and simulator; not yet tested on a unit).
+  rows 1-2 (pads 1-8) to the audio engine; it now sends all 16 (hardware).
 
 ## 2.3.4-pkZD (2026-10-20): first public release
 

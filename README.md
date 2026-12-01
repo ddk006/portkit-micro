@@ -17,7 +17,7 @@ time-stretch tools, more reverb types, a third FX send, a master compressor and 
    the unmodified 2.3.4 and checks the result against the tested build.
 3. Copy it to the root of the microSD card.
 4. Hold the **white right arrow** key while powering on to install.
-5. The splash shows **portkit mod** and version **2.3.4-pkZD**.
+5. The splash shows **portkit mod** and version **2.3.4-pkZE**.
 
 **Going back:** the same steps with the stock `MICRO.BIN`.
 

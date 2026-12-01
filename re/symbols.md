@@ -845,4 +845,4 @@ Ton, bis das Sample von Hand neu geladen wird.
 
 Fix: `cmp r6, #2` → `cmp r6, #4` (patches/padpages.py, BYTES). Unicorn (test_padpages.py): echte Schleife mit Stubs →
 16 Lade-Befehle (Stock-Grenze: 8, Test schlaegt fehl). Renode mit sd_manual.img (Preset "Manual", Page2.wav auf Zeile 2):
-Stock-Grenze laedt 0x000-0x003, 0x100; pkZE zusaetzlich 0x200. Nicht am Geraet geprueft.
+Stock-Grenze laedt 0x000-0x003, 0x100; pkZE zusaetzlich 0x200. Am Geraet bestaetigt (Kyrill, 2026-12-01): **hardware-verified**.

@@ -1,6 +1,6 @@
 # portkit for the bitbox micro: manual
 
-This manual covers what portkit adds to the 1010music **bitbox micro** firmware 2.3.4 (build **2.3.4-pkZD**).
+This manual covers what portkit adds to the 1010music **bitbox micro** firmware 2.3.4 (build **2.3.4-pkZE**).
 Everything else works as in the stock firmware; see 1010music's own manual for that.
 Also as a PDF: [portkit-micro-manual.pdf](portkit-micro-manual.pdf).
 
@@ -31,7 +31,7 @@ screen looks the same; the pad names here are just the file names of the demo ca
 
 <img src="img/01_splash.png" width="480" alt="Splash screen: bitbox micro, portkit mod, 2.3.4-pkZD">
 
-The splash screen shows **portkit mod** and the version **2.3.4-pkZD**. The version is also at the top of the Tools
+The splash screen shows **portkit mod** and the version **2.3.4-pkZE**. The version is also at the top of the Tools
 settings page.
 
 ## 2. Getting around
@@ -206,7 +206,7 @@ Recording works as in the stock firmware, with two changes:
   already patched). Take a fresh copy out of 1010music's 2.3.4 zip.
 - **Play Len / Stretch are missing on the Pos page:** set Sync to a note value (not Slice or None).
 - **Problems:** please open an issue on [GitHub](https://github.com/kyrillleier-jpg/portkit-micro/issues) with the
-  build (2.3.4-pkZD) and what you did.
+  build (2.3.4-pkZE) and what you did.
 
 ---
 
